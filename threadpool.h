@@ -14,6 +14,7 @@
 #include <stdexcept>
 #include <vector>
 #include <thread>
+#include <future>
 
 
 /* ============= Threadsafe_queue ============ */
@@ -298,3 +299,35 @@ Thread_vector::push_back(std::thread&& thread) noexcept
 {
     m_vector.push_back(std::move(thread));
 }
+/* ============= Threadpool  ============ */
+/**
+ * Class Threadpool creates a pool of threads
+ * and accepts callables to be queued and executed
+ * by the threads.
+ */
+class Threadpool
+{
+public:
+    /**
+     * Constructor starts the threads and
+     * appends them into the Thread_vector
+     */
+    Threadpool(const int thread_count=m_DEFAULT_THREAD_COUNT);
+
+    /**
+     * Add any generic callable into the tasks queue and
+     * return a future associated with it
+     */
+    template<typename F, typename... Args>
+    std::future<std::invoke_result_t<F, Args...>>
+    add_task(F&& f, Args&&... args);
+
+private:
+    static constexpr int               m_DEFAULT_THREAD_COUNT{ 5 };
+    int                                m_thread_count{};
+
+    Thread_vector                      m_thread_vector{};
+    Threadsafe_queue<Function_wrapper> m_tasks_queue{};
+
+    void worker_thread();
+};
