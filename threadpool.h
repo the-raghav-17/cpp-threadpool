@@ -17,6 +17,12 @@
 #include <future>
 
 
+/**
+ * Namespace for my own projects
+ */
+namespace Rs {
+
+
 /* ============= Threadsafe_queue ============ */
 /**
  * Simple wrapper class around Standard Library
@@ -331,3 +337,6 @@ private:
 
     void worker_thread();
 };
+
+
+} // namespace Rs
