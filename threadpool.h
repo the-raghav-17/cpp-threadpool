@@ -352,4 +352,27 @@ Threadpool::Threadpool(const int thread_count):
 	m_thread_vector.push_back(std::move(thread));
     }
 }
+
+
+template<typename F, typename... Args>
+std::future<std::invoke_result_t<F, Args...>>
+Threadpool::add_task(F&& f, Args&&... args)
+{
+    using Return_type = std::invoke_result_t<F, Args...>;
+
+    // Abstract away the argument details
+    auto func = std::bind(f, args...);
+
+    // Get the future
+    std::packaged_task<Return_type()> packaged_task{ func };
+    auto future = packaged_task.get_future();
+
+    // Wrap the packaged task and put into queue
+    Function_wrapper task{ std::move(packaged_task) };
+    m_tasks_queue.push(std::move(task));
+
+    return future;
+}
+
+
 } // namespace Rs
