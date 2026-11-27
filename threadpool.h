@@ -375,4 +375,19 @@ Threadpool::add_task(F&& f, Args&&... args)
 }
 
 
+void
+Threadpool::worker_thread()
+{
+    // Dummy implementation; will update
+    while (true) {
+	Function_wrapper func{};
+	if (m_tasks_queue.try_pop(func)) {
+	    func();
+	} else {
+	    std::this_thread::yield();
+	}
+    }
+}
+
+
 } // namespace Rs
