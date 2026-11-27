@@ -18,7 +18,7 @@
 
 
 /**
- * Namespace for my own projects
+ * Namespace for my personal projects
  */
 namespace Rs {
 
@@ -348,7 +348,7 @@ Threadpool::Threadpool(const int thread_count):
 
     // Create threads and put them into the vector
     for (int i = 0; i < thread_count; i++) {
-	std::thread thread{ worker_thread };
+	std::thread thread{ &Threadpool::worker_thread, this };
 	m_thread_vector.push_back(std::move(thread));
     }
 }
