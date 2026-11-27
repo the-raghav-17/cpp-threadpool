@@ -339,4 +339,17 @@ private:
 };
 
 
+Threadpool::Threadpool(const int thread_count):
+    m_thread_count{ thread_count }
+{
+    if (thread_count <= 0) {
+	throw std::runtime_error{ "Thread count must be greater than 0" };
+    }
+
+    // Create threads and put them into the vector
+    for (int i = 0; i < thread_count; i++) {
+	std::thread thread{ worker_thread };
+	m_thread_vector.push_back(std::move(thread));
+    }
+}
 } // namespace Rs
