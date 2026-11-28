@@ -1,0 +1,91 @@
+#include <gtest/gtest.h>
+#include <queue>
+#include <vector>
+
+#include "threadpool.h"
+
+
+TEST(test_queue, test_default_constructor) {
+    Rs::Threadsafe_queue<int> threadsafe_queue{};
+
+    EXPECT_EQ(threadsafe_queue.size(), 0);
+}
+
+TEST(test_queue, test_copy_constructor) {
+    Rs::Threadsafe_queue<int> threadsafe_queue1{};
+    std::vector<int> elems_to_push{ 1, 5, 7, 3, 2, 9 };
+
+    for (const auto& elem : elems_to_push) {
+	threadsafe_queue1.push(elem);
+    }
+
+    Rs::Threadsafe_queue<int> threadsafe_queue2{ threadsafe_queue1 };
+
+    ASSERT_EQ(threadsafe_queue1.size(), elems_to_push.size());
+    ASSERT_EQ(threadsafe_queue1.size(), threadsafe_queue2.size());
+}
+
+TEST(test_queue, test_move_constructor) {
+    Rs::Threadsafe_queue<int> threadsafe_queue1{};
+    std::vector<int> elems_to_push{ 1, 5, 7, 3, 2, 9 };
+
+    for (const auto& elem : elems_to_push) {
+	threadsafe_queue1.push(elem);
+    }
+
+    Rs::Threadsafe_queue<int> threadsafe_queue2{ std::move(threadsafe_queue1) };
+
+    ASSERT_EQ(threadsafe_queue1.size(), 0);
+    ASSERT_EQ(threadsafe_queue2.size(), elems_to_push.size());
+}
+
+TEST(test_queue, test_copy_operator) {
+    Rs::Threadsafe_queue<int> threadsafe_queue1{};
+    std::vector<int> elems_to_push_in_queue1{ 1, 5, 7, 3, 2, 9 };
+
+    for (const auto& elem : elems_to_push_in_queue1) {
+	threadsafe_queue1.push(elem);
+    }
+
+    ASSERT_EQ(threadsafe_queue1.size(), elems_to_push_in_queue1.size());
+
+    Rs::Threadsafe_queue<int> threadsafe_queue2{};
+    std::vector<int> elems_to_push_in_queue2{ 100, 200, 300 };
+
+    for (const auto& elem : elems_to_push_in_queue2) {
+	threadsafe_queue2.push(elem);
+    }
+
+    ASSERT_EQ(threadsafe_queue2.size(), elems_to_push_in_queue2.size());
+    
+    threadsafe_queue2 = threadsafe_queue1;
+
+    ASSERT_EQ(threadsafe_queue1.size(), elems_to_push_in_queue1.size());
+    ASSERT_EQ(threadsafe_queue2.size(), threadsafe_queue1.size());
+}
+
+
+TEST(test_queue, test_move_operator) {
+    Rs::Threadsafe_queue<int> threadsafe_queue1{};
+    std::vector<int> elems_to_push_in_queue1{ 1, 5, 7, 3, 2, 9 };
+
+    for (const auto& elem : elems_to_push_in_queue1) {
+	threadsafe_queue1.push(elem);
+    }
+
+    ASSERT_EQ(threadsafe_queue1.size(), elems_to_push_in_queue1.size());
+
+    Rs::Threadsafe_queue<int> threadsafe_queue2{};
+    std::vector<int> elems_to_push_in_queue2{ 100, 200, 300 };
+
+    for (const auto& elem : elems_to_push_in_queue2) {
+	threadsafe_queue2.push(elem);
+    }
+
+    ASSERT_EQ(threadsafe_queue2.size(), elems_to_push_in_queue2.size());
+    
+    threadsafe_queue2 = std::move(threadsafe_queue1);
+
+    ASSERT_EQ(threadsafe_queue1.size(), 0);
+    ASSERT_EQ(threadsafe_queue2.size(), elems_to_push_in_queue1.size());
+}
