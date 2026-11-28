@@ -89,3 +89,37 @@ TEST(test_queue, test_move_operator) {
     ASSERT_EQ(threadsafe_queue1.size(), 0);
     ASSERT_EQ(threadsafe_queue2.size(), elems_to_push_in_queue1.size());
 }
+
+
+TEST(test_queue, simple_queue_copy_constructor) {
+    std::queue<int> simple_queue{};
+    std::vector<int> elems_to_push_in_simple_queue{ 1, 4, 5, 6 };
+
+    for (const auto& elem : elems_to_push_in_simple_queue) {
+	simple_queue.push(elem);
+    }
+
+    ASSERT_EQ(simple_queue.size(), elems_to_push_in_simple_queue.size());
+
+    Rs::Threadsafe_queue<int> threadsafe_queue{ simple_queue };
+
+    ASSERT_EQ(simple_queue.size(), elems_to_push_in_simple_queue.size());
+    ASSERT_EQ(threadsafe_queue.size(), simple_queue.size());
+}
+
+
+TEST(test_queue, simple_queue_move_constructor) {
+    std::queue<int> simple_queue{};
+    std::vector<int> elems_to_push_in_simple_queue{ 1, 4, 5, 6 };
+
+    for (const auto& elem : elems_to_push_in_simple_queue) {
+	simple_queue.push(elem);
+    }
+
+    ASSERT_EQ(simple_queue.size(), elems_to_push_in_simple_queue.size());
+
+    Rs::Threadsafe_queue<int> threadsafe_queue{ std::move(simple_queue) };
+
+    ASSERT_EQ(simple_queue.size(), 0);
+    ASSERT_EQ(threadsafe_queue.size(), elems_to_push_in_simple_queue.size());
+}
