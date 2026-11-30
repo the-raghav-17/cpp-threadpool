@@ -1,6 +1,7 @@
 #include <gtest/gtest.h>
 #include <queue>
 #include <vector>
+#include <stdexcept>
 
 #include "threadpool.h"
 
@@ -37,6 +38,7 @@ TEST(test_queue, test_default_constructor) {
     EXPECT_EQ(threadsafe_queue.size(), 0);
 }
 
+
 TEST(test_queue, test_copy_constructor) {
     Rs::Threadsafe_queue<int> threadsafe_queue1{};
     std::vector<int> elems_to_push{ 1, 5, 7, 3, 2, 9 };
@@ -51,6 +53,7 @@ TEST(test_queue, test_copy_constructor) {
     ASSERT_EQ(threadsafe_queue1.size(), threadsafe_queue2.size());
 }
 
+
 TEST(test_queue, test_move_constructor) {
     Rs::Threadsafe_queue<int> threadsafe_queue1{};
     std::vector<int> elems_to_push{ 1, 5, 7, 3, 2, 9 };
@@ -64,6 +67,7 @@ TEST(test_queue, test_move_constructor) {
     ASSERT_EQ(threadsafe_queue1.size(), 0);
     ASSERT_EQ(threadsafe_queue2.size(), elems_to_push.size());
 }
+
 
 TEST(test_queue, test_copy_operator) {
     Rs::Threadsafe_queue<int> threadsafe_queue1{};
@@ -170,6 +174,7 @@ TEST(test_queue, simple_copy_push) {
     EXPECT_EQ(test_obj2.get_val(), 200);
 }
 
+
 TEST(test_queue, initialized_copy_push) {
     std::queue<Test_class> simple_queue{};
     int simple_queue_size{ 20 };
@@ -262,4 +267,39 @@ TEST(test_queue, try_pop_returns_bool) {
     }
 
     EXPECT_EQ(queue.try_pop(val), false);
+}
+
+
+TEST(test_queue, try_pop_throws_exception) {
+    Rs::Threadsafe_queue<int> queue{};
+
+    int val{};
+    EXPECT_THROW(queue.try_pop(), std::runtime_error);
+
+    for (int i = 0; i < 100; i++) {
+	queue.push(100);
+	EXPECT_EQ(queue.size(), 1);
+
+	int val{};
+	EXPECT_NO_THROW(queue.try_pop());
+	EXPECT_THROW(queue.try_pop(), std::runtime_error);
+
+	EXPECT_EQ(queue.size(), 0);
+    }
+
+    for (int i = 0; i < 999; i++) {
+	queue.push(i);
+	EXPECT_EQ(queue.size(), i + 1);
+    }
+
+    for (int i = 0; i < 999; i++) {
+	int val{};
+	EXPECT_NO_THROW({
+		val = queue.try_pop();	
+	});
+
+	EXPECT_EQ(val, i);
+    }
+    
+    EXPECT_THROW(queue.try_pop(), std::runtime_error);
 }
