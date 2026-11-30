@@ -5,6 +5,32 @@
 #include "threadpool.h"
 
 
+class Test_class
+{
+public:
+    Test_class(int val):
+	m_val{ val }
+    {}
+
+    Test_class(const Test_class& other):
+	m_val{ other.m_val }
+    {}
+
+    Test_class(Test_class&& other):
+	m_val{ other.m_val }
+    {
+	other.m_val = 0;
+    }
+
+    int get_val() const {
+	return m_val;
+    }
+    
+private:
+    int m_val{};
+};
+
+
 TEST(test_queue, test_default_constructor) {
     Rs::Threadsafe_queue<int> threadsafe_queue{};
 
