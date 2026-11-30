@@ -350,3 +350,21 @@ TEST(test_queue, test_empty) {
     queue.try_pop();
     ASSERT_TRUE(queue.empty());
 }
+
+
+TEST(test_queue, test_size) {
+    Rs::Threadsafe_queue<int> queue{};
+    ASSERT_EQ(queue.size(), 0);
+
+    for (int i = 0; i < 1000; i++) {
+	queue.push(i);
+	ASSERT_EQ(queue.size(), i + 1);
+    }
+
+    for (int i = 0; i < 1000; i++) {
+	ASSERT_EQ(queue.size(), 1000 - i);
+	queue.try_pop();
+    }
+
+    ASSERT_EQ(queue.size(), 0);
+}
