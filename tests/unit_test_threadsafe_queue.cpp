@@ -149,3 +149,42 @@ TEST(test_queue, simple_queue_move_constructor) {
     ASSERT_EQ(simple_queue.size(), 0);
     ASSERT_EQ(threadsafe_queue.size(), elems_to_push_in_simple_queue.size());
 }
+
+
+TEST(test_queue, simple_copy_push) {
+    Test_class test_obj{ 100 };
+
+    ASSERT_EQ(test_obj.get_val(), 100);
+    
+    Rs::Threadsafe_queue<Test_class> queue{};
+    queue.push(test_obj);
+
+    EXPECT_EQ(queue.size(), 1);
+    EXPECT_EQ(test_obj.get_val(), 100);
+
+    Test_class test_obj2{ 200 };
+    ASSERT_EQ(test_obj2.get_val(), 200);
+    queue.push(test_obj2);
+
+    EXPECT_EQ(queue.size(), 2);
+    EXPECT_EQ(test_obj2.get_val(), 200);
+}
+
+TEST(test_queue, initialized_copy_push) {
+    std::queue<Test_class> simple_queue{};
+    int simple_queue_size{ 20 };
+    for (int i = 0; i < simple_queue_size; i++) {
+	simple_queue.push(i);
+    }
+
+    Rs::Threadsafe_queue<Test_class> threadsafe_queue{ std::move(simple_queue) };
+
+    ASSERT_EQ(threadsafe_queue.size(), simple_queue_size);
+
+    for (int i = 0; i < 10000; i++) {
+	Test_class test_obj{ i };
+	threadsafe_queue.push(test_obj);
+
+	EXPECT_EQ(threadsafe_queue.size(), simple_queue_size + i + 1);
+    }
+}
