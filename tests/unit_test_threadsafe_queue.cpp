@@ -331,3 +331,22 @@ TEST(test_queue, wait_and_pop) {
 	EXPECT_EQ(val, i);
     }
 }
+
+
+TEST(test_queue, test_empty) {
+    Rs::Threadsafe_queue<int> queue{};
+    ASSERT_TRUE(queue.empty());
+
+    for (int i = 0; i < 1000; i++) {
+	queue.push(i);
+	ASSERT_FALSE(queue.empty());
+    }
+
+    for (int i = 0; i < 999; i++) {
+	queue.try_pop();
+	ASSERT_FALSE(queue.empty());
+    }
+
+    queue.try_pop();
+    ASSERT_TRUE(queue.empty());
+}
