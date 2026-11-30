@@ -229,3 +229,37 @@ TEST(test_queue, initialized_move_push) {
 	EXPECT_EQ(test_obj.get_val(), 0);
     }
 }
+
+
+TEST(test_queue, try_pop_returns_bool) {
+    Rs::Threadsafe_queue<int> queue{};
+
+    int val{};
+    EXPECT_EQ(queue.try_pop(val), false);
+
+    for (int i = 0; i < 100; i++) {
+	queue.push(100);
+	EXPECT_EQ(queue.size(), 1);
+
+	int val{};
+
+	EXPECT_EQ(queue.try_pop(val), true);
+	EXPECT_EQ(queue.try_pop(val), false);
+
+	EXPECT_EQ(queue.size(), 0);
+    }
+
+    for (int i = 0; i < 999; i++) {
+	queue.push(i);
+	EXPECT_EQ(queue.size(), i + 1);
+    }
+
+    for (int i = 0; i < 999; i++) {
+	int val{};
+	queue.try_pop(val);
+
+	EXPECT_EQ(val, i);
+    }
+
+    EXPECT_EQ(queue.try_pop(val), false);
+}
