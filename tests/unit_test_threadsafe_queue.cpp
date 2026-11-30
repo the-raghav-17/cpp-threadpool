@@ -303,3 +303,31 @@ TEST(test_queue, try_pop_throws_exception) {
     
     EXPECT_THROW(queue.try_pop(), std::runtime_error);
 }
+
+
+TEST(test_queue, wait_and_pop) {
+    Rs::Threadsafe_queue<int> queue{};
+
+    for (int i = 0; i < 100; i++) {
+	queue.push(100);
+	EXPECT_EQ(queue.size(), 1);
+
+	int val{};
+	val = queue.wait_and_pop();
+
+	EXPECT_EQ(val, 100);
+	EXPECT_EQ(queue.size(), 0);
+    }
+
+    for (int i = 0; i < 999; i++) {
+	queue.push(i);
+	EXPECT_EQ(queue.size(), i + 1);
+    }
+
+    for (int i = 0; i < 999; i++) {
+	int val{};
+	val = queue.try_pop();	
+
+	EXPECT_EQ(val, i);
+    }
+}
